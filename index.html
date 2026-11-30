@@ -224,15 +224,17 @@ async function yritaAutomaattiYhteys() {
 // Monen laitteen valinta palvelu-UUID:n perusteella (näyttää kaikki omat SSID-laitteet)
 async function valitseJaYhdista(vaihdaUusi) {
   try {
+    if (reconnectTimer) clearTimeout(reconnectTimer);
     if (vaihdaUusi && bleDevice && bleDevice.gatt.connected) {
       bleDevice.gatt.disconnect();
     }
     bleDevice = await navigator.bluetooth.requestDevice({
-      filters: [{ services: [SERVICE_UUID] }]
+      filters: [{ services: [SERVICE_UUID] }],
+      optionalServices: [SERVICE_UUID]
     });
 
     localStorage.setItem("ajoloki_id", bleDevice.id);
-    localStorage.setItem("ajoloki_ssid", bleDevice.name || "AjoLoki");
+    localStorage.setItem("ajoloki_ssid", bleDevice.name || "AjoLoki_AJU");
 
     document.getElementById("devName").textContent = (bleDevice.name || "AjoLoki") + " AjoLoki Pro v44";
     document.getElementById("btnSwitch").style.display = "inline-block";
@@ -251,19 +253,22 @@ async function yhdistaGATT(device) {
   try {
     asetaTila("YHDISTETÄÄN...", false);
     const server = await device.gatt.connect();
+    await new Promise(r => setTimeout(r, 250)); // Annetaan Picon BLE-pinolle 250 ms rauhoittumisaika
     const service = await server.getPrimaryService(SERVICE_UUID);
     txChar = await service.getCharacteristic(TX_CHAR_UUID);
     rxChar = await service.getCharacteristic(RX_CHAR_UUID);
 
     await txChar.startNotifications();
+    txChar.removeEventListener("characteristicvaluechanged", kasitteleBLEData);
     txChar.addEventListener("characteristicvaluechanged", kasitteleBLEData);
 
     asetaTila("YHDISTETTY (LIVE)", true);
     document.getElementById("btnConnect").textContent = "YHDISTETTY";
   } catch (e) {
-    asetaTila("ODOTTAA VIRTOJA...", false);
-    reconnectTimer = setTimeout(() => yhdistaGATT(device), 3000);
-  }
+    console.error("GATT-virhe:", e);
+    asetaTila("GATT-VIRHE: " + e.message, false);
+    if (device.gatt.connected) device.gatt.disconnect();
+   }
 }
 
 function kasitteleKatkos() {
