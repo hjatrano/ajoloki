@@ -261,7 +261,9 @@ async function yhdistaGATT(device) {
     await txChar.startNotifications();
     txChar.removeEventListener("characteristicvaluechanged", kasitteleBLEData);
     txChar.addEventListener("characteristicvaluechanged", kasitteleBLEData);
-
+    // Kerrotaan Picolle että kanava on auki ja live-paketit saa aloittaa!
+    await rxChar.writeValue(new TextEncoder().encode("ALOITA"));
+    
     asetaTila("YHDISTETTY (LIVE)", true);
     document.getElementById("btnConnect").textContent = "YHDISTETTY";
   } catch (e) {
