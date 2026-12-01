@@ -409,7 +409,18 @@ function piirraHistoriaLista() {
   }
 }
 
+//async function avaaAjokuvaajat(tiedosto, ajoNro) {
+//  const prefix = (localStorage.getItem("ajoloki_ssid") || "AjoLoki").replace(/\s+/g, "_");
+//  valittuTiedostoNimi = `${prefix}_ajo_${ajoNro}.csv`;
+// document.getElementById("chartAjoNro").textContent = ajoNro;
+//  latausTarkoitus = "GRAAFI";
+//  vaihdaNakyma("viewCharts");
+//  await lahetaKomento(`HAE:${tiedosto}`);
+//}
 async function avaaAjokuvaajat(tiedosto, ajoNro) {
+  nykyinenCSV = [];  // <-- Estää käyrien monistumisen 1 -> 2 -> 3 kertaa!
+  piirraYksittainenCanvas("canvasHS", [], []);
+  piirraYksittainenCanvas("canvasLS", [], []);
   const prefix = (localStorage.getItem("ajoloki_ssid") || "AjoLoki").replace(/\s+/g, "_");
   valittuTiedostoNimi = `${prefix}_ajo_${ajoNro}.csv`;
   document.getElementById("chartAjoNro").textContent = ajoNro;
