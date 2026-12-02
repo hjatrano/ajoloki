@@ -500,7 +500,7 @@ function piirraYksittainenCanvas(canvasId, vArr, tArr, kiinteaPisteet = 0) {
     ctx.lineWidth = 0.8;
     ctx.beginPath();
     for (let i = 0; i < data.length; i++) {
-      const x = (i / (data.length - 1)) * w;
+      const x = ((alkuOffset + i) / (kokonaisPisteet - 1)) * w;
       const val = Math.max(0, Math.min(100, data[i]));
       const y = h - (val / 100) * h;
       if (i === 0) ctx.moveTo(x, y);
