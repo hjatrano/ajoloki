@@ -206,7 +206,10 @@ window.addEventListener("load", async () => {
   await yritaAutomaattiYhteys();
 });
 
+let yhdistaaKaynnissa = false;
+
 async function yritaAutomaattiYhteys() {
+  if (yhdistaaKaynnissa || (bleDevice && bleDevice.gatt && bleDevice.gatt.connected)) return;
   if (!navigator.bluetooth || !navigator.bluetooth.getDevices) return;
   const savedId = localStorage.getItem("ajoloki_id");
   if (!savedId) return;
@@ -219,14 +222,28 @@ async function yritaAutomaattiYhteys() {
       bleDevice = match;
       await yhdistaGATT(bleDevice);
     }
-  } catch (e) {}
+  } catch (e) {
+    console.log("Automaattiyhdistys ohitettu:", e);
+  }
 }
 
 // Monen laitteen valinta palvelu-UUID:n perusteella (näyttää kaikki omat SSID-laitteet)
 async function valitseJaYhdista(vaihdaUusi) {
+  if (reconnectTimer) clearTimeout(reconnectTimer);
+  
+  // Jos yhteys on jo päällä eikä vaihdeta laitetta, ei tehdä mitään
+  if (!vaihdaUusi && bleDevice && bleDevice.gatt && bleDevice.gatt.connected) {
+    asetaTila("YHDISTETTY (LIVE)", true);
+    return;
+  }
+
+  // Nollataan mahdollinen jumiutunut lukko käyttäjän klikatessa
+  yhdistaaKaynnissa = false;
+
   try {
-    if (reconnectTimer) clearTimeout(reconnectTimer);
+    //if (reconnectTimer) clearTimeout(reconnectTimer);
     if (vaihdaUusi && bleDevice && bleDevice.gatt.connected) {
+      bleDevice.removeEventListener("gattserverdisconnected", kasitteleKatkos);
       bleDevice.gatt.disconnect();
     }
     bleDevice = await navigator.bluetooth.requestDevice({
@@ -242,11 +259,14 @@ async function valitseJaYhdista(vaihdaUusi) {
 
     await yhdistaGATT(bleDevice);
   } catch (err) {
+    yhdistaaKaynnissa = false;
     asetaTila("VALINTA PERUTTU", false);
   }
 }
 
 async function yhdistaGATT(device) {
+  if (yhdistaaKaynnissa) return;
+  yhdistaaKaynnissa = true;
   if (reconnectTimer) clearTimeout(reconnectTimer);
   device.removeEventListener("gattserverdisconnected", kasitteleKatkos);
   device.addEventListener("gattserverdisconnected", kasitteleKatkos);
@@ -254,7 +274,7 @@ async function yhdistaGATT(device) {
   try {
     asetaTila("YHDISTETÄÄN...", false);
     const server = await device.gatt.connect();
-    await new Promise(r => setTimeout(r, 250)); // Annetaan Picon BLE-pinolle 250 ms rauhoittumisaika
+    await new Promise(r => setTimeout(r, 350)); // Annetaan Picon BLE-pinolle 350 ms rauhoittumisaika
     const service = await server.getPrimaryService(SERVICE_UUID);
     txChar = await service.getCharacteristic(TX_CHAR_UUID);
     rxChar = await service.getCharacteristic(RX_CHAR_UUID);
@@ -271,15 +291,21 @@ async function yhdistaGATT(device) {
     console.error("GATT-virhe:", e);
     asetaTila("GATT-VIRHE: " + e.message, false);
     if (device.gatt.connected) device.gatt.disconnect();
-   }
+   } finally {
+    yhdistaaKaynnissa = false;
+  }
 }
 
 function kasitteleKatkos() {
+    yhdistaaKaynnissa = false;
   asetaTila("YHTEYS KATKESI (YHDISTETÄÄN...)", false);
   document.getElementById("btnConnect").textContent = "YHDISTÄ BLUETOOTH";
-  if (bleDevice) {
-    reconnectTimer = setTimeout(() => yhdistaGATT(bleDevice), 2500);
-  }
+if (reconnectTimer) clearTimeout(reconnectTimer);
+  reconnectTimer = setTimeout(() => {
+    if (bleDevice && (!bleDevice.gatt || !bleDevice.gatt.connected) && !yhdistaaKaynnissa) {
+      yhdistaGATT(bleDevice);
+    }
+  }, 3000);
 }
 
 function asetaTila(teksti, online) {
