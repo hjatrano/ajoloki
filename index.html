@@ -132,7 +132,7 @@
 <div id="viewHistory" class="view">
   <div class="section-head">
     <h2>Ajohistoria (<span id="tripCount">0</span> reissua)</h2>
-    <button onclick="vaihdaNakyma('viewLive')" style="padding:8px 14px; border-radius:8px; border:1px solid #475569; background:#1e293b; color:#f8fafc; font-weight:bold;">Takaisin</button>
+    <button class="btn-back" onclick="vaihdaNakyma('viewMain')">Takaisin</button>
     <button class="btn-ble" style="flex:0;" onclick="pyydaLista()">Päivitä</button>
   </div>
   <div class="trip-list" id="tripList">
@@ -524,9 +524,12 @@ function piirraYksittainenCanvas(canvasId, vArr, tArr, kiinteaPisteet = 0) {
 
   const piirraViiva = (data, vari) => {
     ctx.strokeStyle = vari;
-    ctx.lineWidth = 0.9;
+    ctx.lineWidth = 1.2;
     ctx.beginPath();
-   
+   if (alkuOffset > 0) {
+      ctx.moveTo(0, h);
+      ctx.lineTo((alkuOffset / (kokonaisPisteet - 1)) * w, h);
+    }
     for (let i = 0; i < data.length; i++) {
       const x = ((alkuOffset + i) / (kokonaisPisteet - 1)) * w;
       const val = Math.max(0, Math.min(100, data[i]));
