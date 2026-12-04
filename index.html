@@ -132,8 +132,10 @@
 <div id="viewHistory" class="view">
   <div class="section-head">
     <h2>Ajohistoria (<span id="tripCount">0</span> reissua)</h2>
-    <button onclick="vaihdaNakyma('viewMain')" style="padding:8px 12px; border-radius:8px; border:1px solid #475569; background:#1e293b; color:#f8fafc; font-weight:bold;">Takaisin</button>
-    <button class="btn-ble" style="flex:0;" onclick="pyydaLista()">Päivitä</button>
+    <div style="display:flex; gap:8px;">
+      <button onclick="vaihdaNakyma('viewMain')" style="padding:8px 12px; border-radius:8px; border:1px solid #475569; background:#1e293b; color:#f8fafc; font-weight:bold;">Takaisin</button>
+      <button class="btn-ble" style="flex:0;" onclick="pyydaLista()">Päivitä</button>
+    </div>
   </div>
   <div class="trip-list" id="tripList">
     <div style="color:var(--muted); padding:12px;">Haetaan tallennettuja ajoja Picon Flash-muistista...</div>
