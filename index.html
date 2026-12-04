@@ -427,7 +427,7 @@ function piirraHistoriaLista() {
     card.className = "trip-card";
     card.innerHTML = `
       <div class="trip-info">
-        <strong>Ajo #${ajo.nro}</strong> (${muoloileKesto(ajo.kesto)} s)<br>
+        <strong>Ajo #${ajo.nro}</strong> (${muotoileKesto(ajo.kesto)})<br>
         Akku: ${ajo.vmin}–${ajo.vmax} V | Max lämpö: ${ajo.tmax} °C
       </div>
       <div class="trip-actions">
