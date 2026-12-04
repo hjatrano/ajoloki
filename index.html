@@ -369,8 +369,8 @@ function kasitteleBLEData(event) {
     if (!rivi) continue;
 
     if (rivi.startsWith("AJO|")) {
-      const [, nro, kesto, vmin, vmax, tmax, tiedosto] = rivi.split("|");
-      tallennetutAjot.push({ nro, kesto, vmin, vmax,  tmax, tiedosto });
+      const [, nro, kesto, vmin, vmax, tmin, tmax, tiedosto] = rivi.split("|");
+      tallennetutAjot.push({ nro, kesto, vmin, vmax, tmin, tmax, tiedosto });
     } else if (rivi === "LISTA_LOPPU") {
       piirraHistoriaLista();
     } else if (rivi === "CSV_ALKU") {
@@ -427,8 +427,8 @@ function piirraHistoriaLista() {
     card.className = "trip-card";
     card.innerHTML = `
       <div class="trip-info">
-        <strong>Ajo #${ajo.nro}</strong> (${(ajo.kesto)} s)<br>
-        Akku: ${ajo.vmin}–${ajo.vmax} V | lämpö: ${ajo.tmax} °C
+        <strong>Ajo #${ajo.nro}</strong> (${muoloileKesto(ajo.kesto)} s)<br>
+        Akku: ${ajo.vmin}–${ajo.vmax} V | Max lämpö: ${ajo.tmax} °C
       </div>
       <div class="trip-actions">
         <button class="btn-ble" onclick="avaaAjokuvaajat('${ajo.tiedosto}', '${ajo.nro}')">Kuvaajat</button>
