@@ -369,8 +369,8 @@ function kasitteleBLEData(event) {
     if (!rivi) continue;
 
     if (rivi.startsWith("AJO|")) {
-      const [, nro, kesto, vmin, vmax, tmin, tmax, tiedosto] = rivi.split("|");
-      tallennetutAjot.push({ nro, kesto, vmin, vmax, tmin, tmax, tiedosto });
+      const [, nro, kesto, vmin, vmax, tmax, tiedosto] = rivi.split("|");
+      tallennetutAjot.push({ nro, kesto, vmin, vmax,  tmax, tiedosto });
     } else if (rivi === "LISTA_LOPPU") {
       piirraHistoriaLista();
     } else if (rivi === "CSV_ALKU") {
