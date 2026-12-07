@@ -240,40 +240,54 @@ async function yritaAutomaattiYhteys() {
   }
 }
 
+let manuaalinenKatkaisu = false;
 // Monen laitteen valinta palvelu-UUID:n perusteella (näyttää kaikki omat SSID-laitteet)
 async function valitseJaYhdista(vaihdaUusi) {
   if (reconnectTimer) clearTimeout(reconnectTimer);
   alustaAudio()
-  // Jos yhteys on jo päällä eikä vaihdeta laitetta, ei tehdä mitään
+  if (reconnectTimer) clearTimeout(reconnectTimer);
+
+  // 1. Jos yhteys on päällä eikä vaihdeta laitetta -> KATKAISE YHTEYS
   if (!vaihdaUusi && bleDevice && bleDevice.gatt && bleDevice.gatt.connected) {
-    asetaTila("YHDISTETTY (LIVE)", true);
+    manuaalinenKatkaisu = true;
+    bleDevice.removeEventListener("gattserverdisconnected", kasitteleKatkos);
+    bleDevice.gatt.disconnect();
+    asetaTila("YHTEYS KATKAISTU", false);
+    document.getElementById("btnConnect").textContent = "YHDISTÄ BLUETOOTH";
     return;
   }
 
-  // Nollataan mahdollinen jumiutunut lukko käyttäjän klikatessa
+  // 2. Muussa tapauksessa -> YHDISTÄ
+  manuaalinenKatkaisu = false;
   yhdistaaKaynnissa = false;
 
   try {
-    //if (reconnectTimer) clearTimeout(reconnectTimer);
-    if (vaihdaUusi && bleDevice && bleDevice.gatt.connected) {
+    if (vaihdaUusi && bleDevice && bleDevice.gatt && bleDevice.gatt.connected) {
       bleDevice.removeEventListener("gattserverdisconnected", kasitteleKatkos);
       bleDevice.gatt.disconnect();
     }
+
+    // Jos laite on jo valittu muistiin eikä pyydetty vaihtamaan, yhdistetään suoraan ilman ponnahdusikkunaa
+    if (!vaihdaUusi && bleDevice) {
+      await yhdistaGATT(bleDevice);
+      return;
+    }
+
     bleDevice = await navigator.bluetooth.requestDevice({
       filters: [{ services: [SERVICE_UUID] }],
       optionalServices: [SERVICE_UUID]
     });
 
     localStorage.setItem("ajoloki_id", bleDevice.id);
-    localStorage.setItem("ajoloki_ssid", bleDevice.name || "AjoLoki_AJU");
+    localStorage.setItem("ajoloki_ssid", bleDevice.name || "AjoLoki");
 
-    document.getElementById("devName").textContent = (bleDevice.name || "AjoLoki") + " AjoLoki Pro v44";
+    document.getElementById("devName").textContent = (bleDevice.name || "AjoLoki") + " AjoLoki Pro v45";
     document.getElementById("btnSwitch").style.display = "inline-block";
 
     await yhdistaGATT(bleDevice);
   } catch (err) {
     yhdistaaKaynnissa = false;
-    asetaTila("VALINTA PERUTTU", false);
+    asetaTila("VALINTA PERUTTU: " + err.message, false);
   }
 }
 
@@ -299,7 +313,7 @@ async function yhdistaGATT(device) {
     await rxChar.writeValue(new TextEncoder().encode("ALOITA"));
     
     asetaTila("YHDISTETTY (LIVE)", true);
-    document.getElementById("btnConnect").textContent = "YHDISTETTY";
+    document.getElementById("btnConnect").textContent = "KATKAISE";
   } catch (e) {
     console.error("GATT-virhe:", e);
     asetaTila("GATT-VIRHE: " + e.message, false);
@@ -308,18 +322,20 @@ async function yhdistaGATT(device) {
     yhdistaaKaynnissa = false;
   }
 }
-
 function kasitteleKatkos() {
-    yhdistaaKaynnissa = false;
-  asetaTila("YHTEYS KATKESI (YHDISTETÄÄN...)", false);
+  yhdistaaKaynnissa = false;
   document.getElementById("btnConnect").textContent = "YHDISTÄ BLUETOOTH";
-if (reconnectTimer) clearTimeout(reconnectTimer);
+  if (manuaalinenKatkaisu) return;
+
+  asetaTila("YHTEYS KATKESI (ODOTTAA...)", false);
+  if (reconnectTimer) clearTimeout(reconnectTimer);
   reconnectTimer = setTimeout(() => {
-    if (bleDevice && (!bleDevice.gatt || !bleDevice.gatt.connected) && !yhdistaaKaynnissa) {
+    if (bleDevice && (!bleDevice.gatt || !bleDevice.gatt.connected) && !yhdistaaKaynnissa && !manuaalinenKatkaisu) {
       yhdistaGATT(bleDevice);
     }
   }, 3000);
 }
+
 
 function asetaTila(teksti, online) {
   const el = document.getElementById("connStatus");
