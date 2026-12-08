@@ -162,7 +162,7 @@ const TX_CHAR_UUID = "6e400003-b5a3-f393-e0a9-e50e24dcca9e";
 const RX_CHAR_UUID = "6e400002-b5a3-f393-e0a9-e50e24dcca9e";
 
 let nykyNakyma = "viewLive";
-let automaattiPaluuAjastin = null;
+let viimeKosketusMs = Date.now();
 const AUTOMAATTI_PALUU_MS = 15000; // 15 sekuntia
 
 let bleDevice = null, txChar = null, rxChar = null;
@@ -203,11 +203,26 @@ function muotoileKesto(sek) {
 }
 
 function vaihdaNakyma(nakymaId) {
+  nykyNakyma = nakymaId;
+  viimeKosketusMs = Date.now();
   for (const id of ["viewLive", "viewHistory", "viewGraphs"]) {
     const el = document.getElementById(id);
     if (el) el.classList.toggle("hidden", id !== nakymaId);
   }
 }
+// Päivitetään kosketusaika vain aidosta käyttäjän painalluksesta tai pyyhkäisystä
+for (const tapahtuma of ["pointerdown", "touchstart", "wheel"]) {
+  window.addEventListener(tapahtuma, () => {
+    viimeKosketusMs = Date.now();
+  }, { passive: true });
+}
+
+// Tarkistetaan sekunnin välein, onko 15 sekuntia kulunut historia- tai graafinäkymässä
+setInterval(() => {
+  if (nykyNakyma !== "viewLive" && (Date.now() - viimeKosketusMs) >= 15000) {
+    vaihdaNakyma("viewLive");
+  }
+}, 1000);
 
 function asetaTila(teksti, ok) {
   const el = document.getElementById("connStatus");
