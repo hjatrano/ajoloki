@@ -167,6 +167,7 @@ const AUTOMAATTI_PALUU_MS = 15000; // 15 sekuntia
 
 let bleDevice = null, txChar = null, rxChar = null;
 let yhdistaaKaynnissa = false, manuaalinenKatkaisu = false, reconnectTimer = null;
+let yhteysPaalla = false;
 
 const decoder = new TextDecoder("utf-8");
 let textBuffer = "";
@@ -293,6 +294,7 @@ async function valitseJaYhdista(vaihdaUusi) {
     bleDevice.gatt.disconnect();
     asetaTila("YHTEYS KATKAISTU", false);
     asetaTeksti("btnConnect", "YHDISTÄ BLUETOOTH");
+    yhteysPaalla = false; nykyinenVikaMaski = 0;
     return;
   }
 
@@ -365,6 +367,7 @@ async function yhdistaGATT(device) {
     asetaTila("YHDISTETTY (LIVE)", true);
     asetaTeksti("btnConnect", "KATKAISE YHTEYS");
     document.getElementById("btnSwitch")?.classList.remove("hidden");
+    yhteysPaalla = true;
     return true;
   } catch (e) {
     console.error("GATT-virhe:", e);
@@ -378,6 +381,10 @@ async function yhdistaGATT(device) {
 function kasitteleKatkos() {
   yhdistaaKaynnissa = false;
   asetaTeksti("btnConnect", "YHDISTÄ BLUETOOTH");
+  yhteysPaalla = false;
+  nykyinenVikaMaski = 0;
+  if (aaniAjastin) { clearTimeout(aaniAjastin); aaniAjastin = null; }
+  soivaIdx = 0;
   if (manuaalinenKatkaisu) return;
 
   asetaTila("YHTEYS KATKESI (ODOTTAA...)", false);
@@ -393,6 +400,10 @@ function kasitteleBLEData(event) {
   const dv = event.target.value;
 
   // 1. 32 tavun binäärinen Live-paketti ("LV")
+  if (vikaNimet.length === 0 && (!window._viimeConfigPyynto || Date.now() - window._viimeConfigPyynto > 2000)) {
+    window._viimeConfigPyynto = Date.now();
+    lahetaKomento("ALOITA");
+  }
   if (dv.byteLength >= 26 && dv.getUint8(0) === 0x4C && dv.getUint8(1) === 0x56) {
     const ajoNro = dv.getUint16(2, true);
     const kestoS = dv.getUint32(4, true);
@@ -657,7 +668,13 @@ setInterval(() => {
   const ledP = document.getElementById("ledPunainen");
   const txt  = document.getElementById("alarmText");
   if (!ledO || !ledP || !txt) return;
-
+  if (!yhteysPaalla) {
+    ledO.style.background = "#334155"; ledO.style.boxShadow = "none";
+    ledP.style.background = "#334155"; ledP.style.boxShadow = "none";
+    txt.textContent = "YHTEYS POIKKI"; txt.style.color = "#94a3b8";
+    if (soivaIdx !== 0) { soivaIdx = 0; if (aaniAjastin) clearTimeout(aaniAjastin); }
+    return;
+  }
   if (nykyinenVikaMaski <= 0) {
     ledO.style.background = "#334155"; ledO.style.boxShadow = "none";
     ledP.style.background = "#334155"; ledP.style.boxShadow = "none";
