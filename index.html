@@ -1,238 +1,249 @@
 <!DOCTYPE html>
 <html lang="fi">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="theme-color" content="#0f172a">
-<title> Pro v46 - Mobiiliohjaamo</title>
-<style>
-  :root {
-    --bg: #0f172a; --card: #1e293b; --card-dark: #0b1120; --border: #334155;
-    --text: #f8fafc; --muted: #94a3b8; --cyan: #38bdf8; --yellow: #facc15;
-    --green: #22c55e; --red: #ef4444; --orange: #f97316;
-  }
-  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-  body { margin: 0; padding: 12px; background: var(--bg); color: var(--text); max-width: 600px; margin-inline: auto; }
-  
-  /* Näkymien vaihto */
-  .view { display: none; }
-  .view.active { display: block; }
-
-  /* Yläpalkki */
-  .top-bar { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 12px; }
-  .dev-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .dev-title { font-size: 0.85rem; color: var(--muted); }
-  .dev-name { font-size: 1.05rem; font-weight: 800; color: var(--cyan); display: block; }
-  .conn-badge { font-size: 0.75rem; font-weight: 700; padding: 3px 8px; border-radius: 99px; background: #334155; color: var(--muted); }
-  .conn-badge.online { background: rgba(34, 197, 94, 0.2); color: var(--green); border: 1px solid var(--green); }
-
-  .toolbar { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
-  button { border: none; border-radius: 8px; padding: 10px 14px; font-weight: 700; font-size: 0.85rem; cursor: pointer; transition: 0.15s; }
-  button:active { transform: scale(0.97); }
-  .btn-ble { background: var(--cyan); color: #0f172a; flex: 1; }
-  .btn-switch { background: #334155; color: var(--text); border: 1px solid #475569; }
-  .btn-audio { background: #334155; color: var(--yellow); }
-  .btn-audio.on { background: var(--yellow); color: #0f172a; }
-  .btn-nav { background: #334155; color: var(--text); flex: 1; border: 1px solid var(--border); }
-  .btn-csv { background: var(--green); color: #0f172a; }
-  .btn-back { background: #334155; color: var(--text); width: 100%; margin-top: 12px; padding: 12px; }
-
-  /* Kortit ja mittarit */
-  .section-head { display: flex; justify-content: space-between; align-items: center; margin: 8px 2px; }
-  .section-head h2 { margin: 0; font-size: 1.15rem; }
-  .kesto-pill { font-family: monospace; font-size: 1rem; font-weight: 700; color: var(--yellow); background: var(--card); padding: 4px 10px; border-radius: 8px; border: 1px solid var(--border); }
-
-  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
-  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
-  .card.full { grid-column: span 2; }
-  .metric-label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
-  .metric-val { font-size: 2.2rem; font-weight: 800; margin: 4px 0; font-variant-numeric: tabular-nums; }
-  .metric-sub { font-size: 0.8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
-  .c-v { color: var(--cyan); }
-  .c-t { color: var(--yellow); }
-  .c-a { color: var(--green); }
-
-  /* Aktiiviset viat */
-  .fault-box { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 12px; }
-  .fault-title { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; margin-bottom: 6px; font-weight: 700; }
-  .fault-status { font-weight: 700; color: var(--green); font-size: 0.95rem; }
-  .fault-status.alarm { color: var(--red); animation: blink 1s infinite; }
-  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
-
-  /* Ajohistoria-lista */
-  .trip-list { display: flex; flex-direction: column; gap: 8px; }
-  .trip-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-  .trip-info { font-size: 0.85rem; line-height: 1.45; }
-  .trip-info strong { color: var(--cyan); font-size: 1rem; }
-  .trip-actions { display: flex; flex-direction: column; gap: 6px; }
-
-  /* Graafit */
-  .chart-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 12px; }
-  .chart-card h3 { margin: 0 0 6px 0; font-size: 0.95rem; color: var(--text); }
-  .legend { font-size: 0.8rem; margin-bottom: 6px; display: flex; gap: 14px; }
-  .leg-v { color: var(--cyan); font-weight: 700; }
-  .leg-t { color: var(--yellow); font-weight: 700; }
-  canvas { width: 100%; height: 180px; background: var(--card-dark); border-radius: 8px; border: 1px solid var(--border); display: block; }
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>AjoLoki Mobiiliohjaamo</title>
+  <style>
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; padding: 14px; background: #0f172a; color: #f8fafc; }
+    .container { max-width: 540px; margin: 0 auto; }
+    .header-box { background: #1e293b; border: 1px solid #334155; border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+    .header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .title { font-size: 1.15rem; font-weight: bold; color: #38bdf8; }
+    .status-badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: bold; background: #7f1d1d; color: #fca5a5; margin-bottom: 10px; }
+    .status-ok { background: #14532d !important; color: #86efac !important; }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    button { cursor: pointer; font-weight: bold; border-radius: 10px; padding: 10px 14px; font-size: 0.9rem; border: none; transition: opacity 0.15s; }
+    button:active { opacity: 0.75; }
+    .btn-primary { background: #38bdf8; color: #0f172a; flex: 1; }
+    .btn-secondary { background: #334155; color: #f8fafc; border: 1px solid #475569; }
+    .alarm-panel { display: flex; align-items: center; justify-content: space-between; background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 10px 14px; margin-bottom: 12px; }
+    .led-group { display: flex; align-items: center; gap: 10px; }
+    .led-dot { width: 22px; height: 22px; border-radius: 50%; background: #334155; border: 2px solid #475569; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+    .trip-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border-bottom: 1px solid #334155; padding-bottom: 8px; }
+    .metric-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    .metric-box { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 12px; display: flex; justify-content: space-between; align-items: center; }
+    .metric-label { font-size: 0.9rem; color: #94a3b8; }
+    .metric-val { font-size: 1.5rem; font-weight: bold; color: #f8fafc; }
+    .metric-sub { font-size: 0.8rem; color: #cbd5e1; margin-top: 2px; text-align: right; }
+    .fault-box { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 12px; margin-top: 10px; }
+    .trip-card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 14px; margin-bottom: 10px; }
+    .trip-actions { display: flex; gap: 8px; margin-top: 10px; }
+    canvas { width: 100%; height: 170px; background: #0f172a; border: 1px solid #334155; border-radius: 10px; display: block; margin-top: 6px; }
+    .legend { font-size: 0.82rem; color: #cbd5e1; margin-top: 4px; display: flex; gap: 14px; }
+    .hidden { display: none !important; }
+  </style>
 </head>
 <body>
+<div class="container">
 
-<!-- ==================== 1. NÄKYMÄ: MOBIILIOHJAAMO (MAIN) ==================== -->
-<div id="viewMain" class="view active">
-  <div class="top-bar">
-    <div class="dev-row">
-      <div>
-        <span class="dev-title">Laite:</span>
-        <span class="dev-name" id="devName">Ei valittua laitetta</span>
-      </div>
-      <span class="conn-badge" id="connStatus">EI YHTEYTTÄ</span>
+  <!-- YLÄPALKKI (Aina näkyvissä) -->
+  <div class="header-box">
+    <div class="header-top">
+      <span class="title">AjoLoki <span class="versio-teksti"></span> - Mobiiliohjaamo</span>
     </div>
-    <div class="toolbar">
-      <button class="btn-ble" id="btnConnect" onclick="valitseJaYhdista(false)">YHDISTÄ BLUETOOTH</button>
-      <button class="btn-switch" id="btnSwitch" onclick="valitseJaYhdista(true)" style="display:none;">Vaihda laite</button>
-      <button class="btn-audio" id="btnAudio" onclick="toggleAudio()">Äänet: POIS</button>
+    <div id="devName" style="font-size:0.85rem; color:#94a3b8; margin-bottom:6px;">Laite: Ei valittua laitetta</div>
+    <div id="connStatus" class="status-badge">EI YHTEYTTÄ</div>
+    <div class="btn-row">
+      <button id="btnConnect" class="btn-primary" onclick="valitseJaYhdista(false)">YHDISTÄ BLUETOOTH</button>
+      <button id="btnSwitch" class="btn-secondary hidden" onclick="valitseJaYhdista(true)">Vaihda laite</button>
     </div>
   </div>
 
-  <div id="alarmPanel" style="display:flex; align-items:center; justify-content:space-between; background:#1e293b; border:1px solid #334155; border-radius:12px; padding:10px 14px; margin-bottom:12px;">
-    <div style="display:flex; align-items:center; gap:12px;">
-      <div id="ledOranssi" style="width:22px; height:22px; border-radius:50%; background:#334155; border:2px solid #475569;"></div>
-      <div id="ledPunainen" style="width:22px; height:22px; border-radius:50%; background:#334155; border:2px solid #475569;"></div>
+  <!-- HÄLYTYSPALKKI (Virtuaaliset LEDit + Yksi Ääni-nappi) -->
+  <div class="alarm-panel">
+    <div class="led-group">
+      <div id="ledOranssi" class="led-dot"></div>
+      <div id="ledPunainen" class="led-dot"></div>
       <span id="alarmText" style="font-weight:bold; color:#22c55e; font-size:0.95rem;">JÄRJESTELMÄ OK</span>
     </div>
-    <button id="btnAudio" onclick="vaihdaAani()" style="padding:6px 12px; border-radius:8px; border:1px solid #475569; background:#0f172a; color:#f8fafc; font-size:0.85rem; font-weight:bold;">Ääni: PÄÄLLÄ</button>
+    <button id="btnAudio" class="btn-secondary" style="padding:7px 12px; font-size:0.82rem;" onclick="vaihdaAani()">Ääni: PÄÄLLÄ</button>
   </div>
 
-  <div class="section-head">
-    <h2>Nykyinen Ajo (#<span id="ajoNro">--</span>)</h2>
-    <span class="kesto-pill">Kesto: <span id="kesto">00:00:00</span></span>
-  </div>
-
-  <div class="grid">
+  <!-- NÄKYMÄ 1: LIVE-OHJAAMO -->
+  <div id="viewLive">
     <div class="card">
-      <div class="metric-label">Jännite</div>
-      <div class="metric-val c-v"><span id="vLive">0.0</span> V</div>
-      <div class="metric-sub">(Max: <span id="vMax">0.0</span> / Min: <span id="vMin">0.0</span>)</div>
+      <div class="trip-header">
+        <strong style="font-size:1.1rem; color:#38bdf8;">Nykyinen Ajo (#<span id="ajoNro">--</span>)</strong>
+        <span style="font-family:monospace; color:#cbd5e1;">Kesto: <strong id="kesto">00:00:00</strong></span>
+      </div>
+
+      <div class="metric-grid">
+        <div class="metric-box">
+          <div>
+            <div class="metric-label">Jännite</div>
+            <div class="metric-val"><span id="vLive">0.0</span> V</div>
+          </div>
+          <div class="metric-sub">Max: <span id="vMax">0.0</span> V<br>Min: <span id="vMin">0.0</span> V</div>
+        </div>
+
+        <div class="metric-box">
+          <div>
+            <div class="metric-label">Lämpötila</div>
+            <div class="metric-val"><span id="tLive">0.0</span> °C</div>
+          </div>
+          <div class="metric-sub">Min: <span id="tMin">0.0</span> °C<br>Max: <span id="tMax">0.0</span> °C</div>
+        </div>
+
+        <div class="metric-box">
+          <div>
+            <div class="metric-label">Virta</div>
+            <div class="metric-val"><span id="aLive">0.0</span> A</div>
+          </div>
+          <div class="metric-sub">Min: <span id="aMin">0.0</span> A<br>Max: <span id="aMax">0.0</span> A</div>
+        </div>
+      </div>
+
+      <div class="fault-box">
+        <div style="font-size:0.82rem; color:#94a3b8; margin-bottom:4px;">Aktiiviset Viat</div>
+        <div id="liveViat" style="font-weight:bold; color:#22c55e; font-size:0.92rem;">Ei aktiivisia vikoja (Järjestelmä OK)</div>
+      </div>
+
+      <div class="btn-row" style="margin-top:12px;">
+        <button class="btn-primary" onclick="avaaHistoria()">Selaa Historiaa</button>
+        <button class="btn-secondary" onclick="lataaAjoSuoraanCSV('LIVE', 'NYK')">Lataa CSV</button>
+      </div>
     </div>
+  </div>
+
+  <!-- NÄKYMÄ 2: AJOHISTORIA -->
+  <div id="viewHistory" class="hidden">
     <div class="card">
-      <div class="metric-label">Lämpötila</div>
-      <div class="metric-val c-t"><span id="tLive">0.0</span> °C</div>
-      <div class="metric-sub">(Min: <span id="tMin">0.0</span> / Max: <span id="tMax">0.0</span>)</div>
-    </div>
-    <div class="card full">
-      <div class="metric-label">Virta</div>
-      <div class="metric-val c-a"><span id="aLive">0.0</span> A</div>
-      <div class="metric-sub">(Min: <span id="aMin">0.0</span> / Max: <span id="aMax">0.0</span>)</div>
-    </div>
-  </div>
-
-  <div class="fault-box">
-    <div class="fault-title">Aktiiviset Viat</div>
-    <div class="fault-status" id="faultText">Ei aktiivisia vikoja (Järjestelmä OK)</div>
-  </div>
-
-  <div class="toolbar">
-    <button class="btn-nav" onclick="avaaHistoria()">Selaa Historiaa</button>
-    <button class="btn-csv" onclick="lataaViimeisinCSV()">Lataa CSV</button>
-  </div>
-</div>
-
-<!-- ==================== 2. NÄKYMÄ: AJOHISTORIA ==================== -->
-<div id="viewHistory" class="view">
-  <div class="section-head">
-    <h2>Ajohistoria (<span id="tripCount">0</span> reissua)</h2>
-    <div style="display:flex; gap:8px;">
-      <button class="btn-back" onclick="vaihdaNakyma('viewMain')" style="flex:0; ">Takaisin</button>
-      <button class="btn-ble" style="flex:0;" onclick="pyydaLista()">Päivitä</button>
+      <div class="trip-header">
+        <strong style="font-size:1.1rem; color:#38bdf8;">Ajohistoria (<span id="tripCount">0</span> reissua)</strong>
+        <div style="display:flex; gap:8px;">
+          <button class="btn-secondary" style="padding:7px 12px;" onclick="vaihdaNakyma('viewLive')">Takaisin</button>
+          <button class="btn-primary" style="padding:7px 12px;" onclick="pyydaLista()">Päivitä</button>
+        </div>
+      </div>
+      <div id="historyList" style="color:#94a3b8; font-size:0.9rem;">Haetaan tallennettuja ajoja Picon Flash-muistista...</div>
     </div>
   </div>
-  <div class="trip-list" id="tripList">
-    <div style="color:var(--muted); padding:12px;">Haetaan tallennettuja ajoja Picon Flash-muistista...</div>
+
+  <!-- NÄKYMÄ 3: AJOKUVAAJAT -->
+  <div id="viewGraphs" class="hidden">
+    <div class="card">
+      <div class="trip-header">
+        <strong style="font-size:1.1rem; color:#38bdf8;">Ajo #<span id="graphAjoNro">--</span> Kuvaajat</strong>
+        <div style="display:flex; gap:8px;">
+          <button class="btn-secondary" style="padding:7px 12px;" onclick="vaihdaNakyma('viewHistory')">Takaisin</button>
+          <button class="btn-primary" style="padding:7px 12px;" onclick="lataaCSVTiedostona()">Lataa CSV</button>
+        </div>
+      </div>
+
+      <div style="margin-top:8px;">
+        <strong style="font-size:0.95rem;">Akuutti Lopputilanne (-5 sek)</strong>
+        <div class="legend">
+          <span style="color:#38bdf8;">— Voltit (0–100 V)</span>
+          <span style="color:#facc15;">— Lämmöt (0–100 °C)</span>
+        </div>
+        <canvas id="canvasHS" width="480" height="170"></canvas>
+      </div>
+
+      <div style="margin-top:16px;">
+        <strong style="font-size:0.95rem;">Pitkä Trendihistoria (-12 min)</strong>
+        <div class="legend">
+          <span style="color:#38bdf8;">— Voltit (0–100 V)</span>
+          <span style="color:#facc15;">— Lämmöt (0–100 °C)</span>
+        </div>
+        <canvas id="canvasLS" width="480" height="170"></canvas>
+      </div>
+    </div>
   </div>
-  <button class="btn-back" onclick="vaihdaNakyma('viewMain')">Takaisin</button>
+
 </div>
-
-<!-- ==================== 3. NÄKYMÄ: AJOKUVAAJAT ==================== -->
-<div id="viewCharts" class="view">
-  <div class="section-head">
-    <h2>Ajo #<span id="chartAjoNro">--</span> Kuvaajat</h2>
-  </div>
-
-  <div class="chart-card">
-    <h3>Akuutti Lopputilanne (-6 sek)</h3>
-    <div class="legend"><span class="leg-v">— Voltit (0–100 V)</span><span class="leg-t">— Lämmöt (0–100 °C)</span></div>
-    <canvas id="canvasHS" width="540" height="180"></canvas>
-  </div>
-
-  <div class="chart-card">
-    <h3>Pitkä Trendihistoria (-12 min)</h3>
-    <div class="legend"><span class="leg-v">— Voltit (0–100 V)</span><span class="leg-t">— Lämmöt (0–100 °C)</span></div>
-    <canvas id="canvasLS" width="540" height="180"></canvas>
-  </div>
-
-  <div class="toolbar">
-    <button class="btn-back" style="margin-top:0; flex:1;" onclick="vaihdaNakyma('viewHistory')">Takaisin</button>
-    <button class="btn-csv" style="flex:1;" onclick="tallennaLadattuCSV()">Lataa CSV</button>
-  </div>
-</div>
-
+<!-- osa 2 -->
 <script>
+const SIVUSTO_VERSIO = "Pro v47";
 const SERVICE_UUID = "6e400001-b5a3-f393-e0a9-e50e24dcca9e";
-const RX_CHAR_UUID = "6e400002-b5a3-f393-e0a9-e50e24dcca9e";
 const TX_CHAR_UUID = "6e400003-b5a3-f393-e0a9-e50e24dcca9e";
+const RX_CHAR_UUID = "6e400002-b5a3-f393-e0a9-e50e24dcca9e";
 
-let bleDevice = null;
-let rxChar = null;
-let txChar = null;
-let reconnectTimer = null;
+let bleDevice = null, txChar = null, rxChar = null;
+let yhdistaaKaynnissa = false, manuaalinenKatkaisu = false, reconnectTimer = null;
+
+const decoder = new TextDecoder("utf-8");
+let textBuffer = "";
+let tallennetutAjot = [], nykyinenCSV = [], latausTarkoitus = "CSV", valittuTiedostoNimi = "ajo.csv";
+let aMinLive = 999, aMaxLive = -999;
+
+// Picon lähettämät konfiguraatio- ja hälytystaulukot
 let vikaNimet = [], l1Hz = [], l1K = [], l2Hz = [], l2K = [], bHz = [], bK = [], bT = [];
 let nykyinenVikaMaski = 0, aaniSallittu = true, audioCtx = null, aaniAjastin = null, soivaIdx = 0;
 
-let audioEnabled = false;
-//let audioCtx = null;
-let lastBeepMs = 0;
-
-let aMinLive = 999.0, aMaxLive = -999.0;
-let textBuffer = "";
-let tallennetutAjot = [];
-let nykyinenCSV = [];
-let valittuTiedostoNimi = "ajoloki.csv";
-let latausTarkoitus = "GRAAFI"; // "GRAAFI" tai "CSV"
-
-// Offline-välimuistin (Service Worker) rekisteröinti, jotta sivu toimii ilman nettiyhteyttä
-if ("serviceWorker" in navigator) {
-  const swCode = `
-    self.addEventListener('install', e => e.waitUntil(caches.open('ajoloki-v1').then(c => c.addAll(['./']))));
-    self.addEventListener('fetch', e => e.respondWith(caches.match(e.request).then(r => r || fetch(e.request))));
-  `;
-  const swBlob = new Blob([swCode], { type: "application/javascript" });
-  navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+function asetaTeksti(id, arvo) {
+  const el = document.getElementById(id);
+  if (el) el.textContent = arvo;
 }
 
-// Käynnistyksessä tarkistetaan muistettu laite (virtojen tai selaimen kaatumisen yli)
-window.addEventListener("load", async () => {
-  const savedName = localStorage.getItem("ajoloki_ssid");
-  if (savedName) {
-    document.getElementById("devName").textContent = savedName + "  Pro v46";
-    document.getElementById("btnSwitch").style.display = "inline-block";
-  }
-  await yritaAutomaattiYhteys();
-});
+function muotoileKesto(sek) {
+  const s = parseInt(sek, 10);
+  if (isNaN(s)) return sek;
+  const h = String(Math.floor(s / 3600)).padStart(2, "0");
+  const m = String(Math.floor((s % 3600) / 60)).padStart(2, "0");
+  const sec = String(s % 60).padStart(2, "0");
+  return `${h}:${m}:${sec}`;
+}
 
-let yhdistaaKaynnissa = false;
+function vaihdaNakyma(nakymaId) {
+  for (const id of ["viewLive", "viewHistory", "viewGraphs"]) {
+    const el = document.getElementById(id);
+    if (el) el.classList.toggle("hidden", id !== nakymaId);
+  }
+}
+
+function asetaTila(teksti, ok) {
+  const el = document.getElementById("connStatus");
+  if (!el) return;
+  el.textContent = teksti;
+  el.classList.toggle("status-ok", !!ok);
+}
+
+function alustaAudio() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === "suspended") audioCtx.resume();
+}
+
+function vaihdaAani() {
+  alustaAudio();
+  aaniSallittu = !aaniSallittu;
+  asetaTeksti("btnAudio", aaniSallittu ? "Ääni: PÄÄLLÄ" : "Ääni: MYKISTETTY");
+  if (!aaniSallittu && aaniAjastin) {
+    clearTimeout(aaniAjastin);
+    aaniAjastin = null;
+    soivaIdx = 0;
+  }
+}
+
+async function lahetaKomento(teksti) {
+  if (!rxChar) return;
+  try {
+    await rxChar.writeValue(new TextEncoder().encode(teksti));
+  } catch (e) {
+    console.error("Komennon lähetys epäonnistui:", e);
+  }
+}
 
 async function yritaAutomaattiYhteys() {
+  if (localStorage.getItem("ajoloki_katkaistu") === "1") return;
   if (yhdistaaKaynnissa || (bleDevice && bleDevice.gatt && bleDevice.gatt.connected)) return;
   if (!navigator.bluetooth || !navigator.bluetooth.getDevices) return;
+
   const savedId = localStorage.getItem("ajoloki_id");
+  const savedSsid = localStorage.getItem("ajoloki_ssid");
+  if (savedSsid) {
+    asetaTeksti("devName", `Laite: ${savedSsid} (${SIVUSTO_VERSIO})`);
+    document.getElementById("btnSwitch")?.classList.remove("hidden");
+  }
   if (!savedId) return;
 
   try {
-    const devices = await navigator.bluetooth.getDevices();
-    const match = devices.find(d => d.id === savedId);
-    if (match) {
-      asetaTila("YHDISTETÄÄN...", false);
-      bleDevice = match;
+    const laitteet = await navigator.bluetooth.getDevices();
+    const oma = laitteet.find(d => d.id === savedId);
+    if (oma) {
+      bleDevice = oma;
       await yhdistaGATT(bleDevice);
     }
   } catch (e) {
@@ -240,25 +251,21 @@ async function yritaAutomaattiYhteys() {
   }
 }
 
-let manuaalinenKatkaisu = false;
-// Monen laitteen valinta palvelu-UUID:n perusteella (näyttää kaikki omat SSID-laitteet)
 async function valitseJaYhdista(vaihdaUusi) {
-  if (reconnectTimer) clearTimeout(reconnectTimer);
-  alustaAudio()
+  alustaAudio();
   if (reconnectTimer) clearTimeout(reconnectTimer);
 
-  // 1. Jos yhteys on päällä eikä vaihdeta laitetta -> KATKAISE YHTEYS
+  // Jos yhteys on päällä eikä pyydetty vaihtamaan laitetta -> KATKAISE YHTEYS
   if (!vaihdaUusi && bleDevice && bleDevice.gatt && bleDevice.gatt.connected) {
     manuaalinenKatkaisu = true;
     localStorage.setItem("ajoloki_katkaistu", "1");
     bleDevice.removeEventListener("gattserverdisconnected", kasitteleKatkos);
     bleDevice.gatt.disconnect();
     asetaTila("YHTEYS KATKAISTU", false);
-    document.getElementById("btnConnect").textContent = "YHDISTÄ BLUETOOTH";
+    asetaTeksti("btnConnect", "YHDISTÄ BLUETOOTH");
     return;
   }
 
-  // 2. Muussa tapauksessa -> YHDISTÄ
   manuaalinenKatkaisu = false;
   localStorage.removeItem("ajoloki_katkaistu");
   yhdistaaKaynnissa = false;
@@ -269,7 +276,6 @@ async function valitseJaYhdista(vaihdaUusi) {
       bleDevice.gatt.disconnect();
     }
 
-    // 2. Jos ei pyydetty vaihtamaan uutta laitetta, yritetään ensin muistissa olevaa laitetta
     if (!vaihdaUusi) {
       if (!bleDevice && navigator.bluetooth && navigator.bluetooth.getDevices) {
         const savedId = localStorage.getItem("ajoloki_id");
@@ -280,23 +286,21 @@ async function valitseJaYhdista(vaihdaUusi) {
       }
       if (bleDevice) {
         const onnistui = await yhdistaGATT(bleDevice);
-        if (onnistui) return; // Jos yhdistys onnistui, valmis!
-        bleDevice = null;     // Jos vanha viite ei enää vastannut, jatketaan alla laitevalikkoon
+        if (onnistui) return;
+        bleDevice = null;
       }
     }
 
-    // 3. Avataan laitevalikko (kun vaihdetaan laite tai muistissa olevaan ei saatu yhteyttä)
     bleDevice = await navigator.bluetooth.requestDevice({
       filters: [{ services: [SERVICE_UUID] }],
       optionalServices: [SERVICE_UUID]
     });
 
-
     localStorage.setItem("ajoloki_id", bleDevice.id);
     localStorage.setItem("ajoloki_ssid", bleDevice.name || "AjoLoki");
 
-    document.getElementById("devName").textContent = (bleDevice.name || "AjoLoki") + "  Pro v46";
-    document.getElementById("btnSwitch").style.display = "inline-block";
+    asetaTeksti("devName", `Laite: ${bleDevice.name || "AjoLoki"} (${SIVUSTO_VERSIO})`);
+    document.getElementById("btnSwitch")?.classList.remove("hidden");
 
     await yhdistaGATT(bleDevice);
   } catch (err) {
@@ -306,16 +310,18 @@ async function valitseJaYhdista(vaihdaUusi) {
 }
 
 async function yhdistaGATT(device) {
-  if (yhdistaaKaynnissa) return;
+  if (yhdistaaKaynnissa) return false;
   yhdistaaKaynnissa = true;
   if (reconnectTimer) clearTimeout(reconnectTimer);
+
   device.removeEventListener("gattserverdisconnected", kasitteleKatkos);
   device.addEventListener("gattserverdisconnected", kasitteleKatkos);
 
   try {
     asetaTila("YHDISTETÄÄN...", false);
     const server = await device.gatt.connect();
-    await new Promise(r => setTimeout(r, 350)); // Annetaan Picon BLE-pinolle 350 ms rauhoittumisaika
+    await new Promise(r => setTimeout(r, 350));
+
     const service = await server.getPrimaryService(SERVICE_UUID);
     txChar = await service.getCharacteristic(TX_CHAR_UUID);
     rxChar = await service.getCharacteristic(RX_CHAR_UUID);
@@ -323,22 +329,25 @@ async function yhdistaGATT(device) {
     await txChar.startNotifications();
     txChar.removeEventListener("characteristicvaluechanged", kasitteleBLEData);
     txChar.addEventListener("characteristicvaluechanged", kasitteleBLEData);
-    // Kerrotaan Picolle että kanava on auki ja live-paketit saa aloittaa!
-    await rxChar.writeValue(new TextEncoder().encode("ALOITA"));
-    
+
+    await lahetaKomento("ALOITA");
+
     asetaTila("YHDISTETTY (LIVE)", true);
-    document.getElementById("btnConnect").textContent = "KATKAISE";
+    asetaTeksti("btnConnect", "KATKAISE YHTEYS");
+    document.getElementById("btnSwitch")?.classList.remove("hidden");
+    return true;
   } catch (e) {
     console.error("GATT-virhe:", e);
     asetaTila("GATT-VIRHE: " + e.message, false);
-    if (device.gatt.connected) device.gatt.disconnect();
-   } finally {
+    return false;
+  } finally {
     yhdistaaKaynnissa = false;
   }
 }
+
 function kasitteleKatkos() {
   yhdistaaKaynnissa = false;
-  document.getElementById("btnConnect").textContent = "YHDISTÄ BLUETOOTH";
+  asetaTeksti("btnConnect", "YHDISTÄ BLUETOOTH");
   if (manuaalinenKatkaisu) return;
 
   asetaTila("YHTEYS KATKESI (ODOTTAA...)", false);
@@ -350,12 +359,6 @@ function kasitteleKatkos() {
   }, 3000);
 }
 
-
-function asetaTila(teksti, online) {
-  const el = document.getElementById("connStatus");
-  el.textContent = teksti;
-  el.className = online ? "conn-badge online" : "conn-badge";
-}
 function kasitteleBLEData(event) {
   const dv = event.target.value;
 
@@ -375,27 +378,27 @@ function kasitteleBLEData(event) {
     if (aLive < aMinLive) aMinLive = aLive;
     if (aLive > aMaxLive) aMaxLive = aLive;
 
-    document.getElementById("ajoNro").textContent = ajoNro;
-    document.getElementById("kesto").textContent  = muotoileKesto(kestoS);
+    asetaTeksti("ajoNro", ajoNro);
+    asetaTeksti("kesto", muotoileKesto(kestoS));
 
-    document.getElementById("vLive").textContent  = vLive.toFixed(1);
-    document.getElementById("vMax").textContent   = vMax.toFixed(1);
-    document.getElementById("vMin").textContent   = vMin > 900 ? "0.0" : vMin.toFixed(1);
+    asetaTeksti("vLive", vLive.toFixed(1));
+    asetaTeksti("vMax", vMax.toFixed(1));
+    asetaTeksti("vMin", vMin > 900 ? "0.0" : vMin.toFixed(1));
 
-    document.getElementById("tLive").textContent  = tLive.toFixed(2);
-    document.getElementById("tMin").textContent   = tMin > 900 ? "0.0" : tMin.toFixed(1);
-    document.getElementById("tMax").textContent   = tMax.toFixed(1);
+    asetaTeksti("tLive", tLive.toFixed(1));
+    asetaTeksti("tMin", tMin > 900 ? "0.0" : tMin.toFixed(1));
+    asetaTeksti("tMax", tMax.toFixed(1));
 
-    document.getElementById("aLive").textContent  = aLive.toFixed(1);
-    document.getElementById("aMin").textContent   = aMinLive > 900 ? "0.0" : aMinLive.toFixed(1);
-    document.getElementById("aMax").textContent   = aMaxLive < -900 ? "0.0" : aMaxLive.toFixed(1);
+    asetaTeksti("aLive", aLive.toFixed(1));
+    asetaTeksti("aMin", aMinLive > 900 ? "0.0" : aMinLive.toFixed(1));
+    asetaTeksti("aMax", aMaxLive < -900 ? "0.0" : aMaxLive.toFixed(1));
 
     nykyinenVikaMaski = maski;
-    paivitaViatJaAanet(maski);
+    paivitaVikaTeksti(maski);
     return;
   }
 
-  // 2. Tekstimuotoiset sanomat (NIMET|, L1HZ|, AJO|, VIKA|, HS;, LS;...)
+  // 2. Tekstisanomat (NIMET|, L1HZ|, AJO|, VIKA|, HS;, LS;...)
   textBuffer += decoder.decode(dv, { stream: true });
   const lines = textBuffer.split("\n");
   textBuffer = lines.pop();
@@ -413,8 +416,18 @@ function kasitteleBLEData(event) {
     else if (rivi.startsWith("BK|"))   bK   = rivi.split("|").slice(1).map(Number);
     else if (rivi.startsWith("BT|"))   bT   = rivi.split("|").slice(1).map(Number);
     else if (rivi.startsWith("AJO|")) {
-      const [, nro, kesto, vmin, vmax, tmin, tmax, tiedosto] = rivi.split("|");
-      tallennetutAjot.push({ nro, kesto, vmin, vmax, tmin, tmax, tiedosto, viat: [] });
+      const osat = rivi.split("|");
+      const on8 = osat.length >= 8;
+      tallennetutAjot.push({
+        nro: osat[1],
+        kesto: osat[2],
+        vmin: osat[3],
+        vmax: osat[4],
+        tmin: on8 ? osat[5] : "0.0",
+        tmax: on8 ? osat[6] : osat[5],
+        tiedosto: on8 ? osat[7] : osat[6],
+        viat: []
+      });
     } else if (rivi.startsWith("VIKA|")) {
       const [, sek, koodi, vAt, tAt] = rivi.split("|");
       const nimi = vikaNimet[parseInt(koodi, 10)] || `VIKA_${koodi}`;
@@ -436,123 +449,25 @@ function kasitteleBLEData(event) {
   }
 }
 
-/*function kasitteleBLEData(event) {
-  const dv = event.target.value;
-
-  // 1. 32 tavun binäärinen Live-paketti ("LV")
-  if (dv.byteLength >= 26 && dv.getUint8(0) === 0x4C && dv.getUint8(1) === 0x56) {
-    const ajoNro = dv.getUint16(2, true);
-    const kestoS = dv.getUint32(4, true);
-    const vLive  = dv.getInt16(8, true) / 100.0;
-    const vMin   = dv.getInt16(10, true) / 100.0;
-    const vMax   = dv.getInt16(12, true) / 100.0;
-    const tLive  = dv.getInt16(14, true) / 100.0;
-    const tMin   = dv.getInt16(16, true) / 100.0;
-    const tMax   = dv.getInt16(18, true) / 100.0;
-    const aLive  = dv.getInt16(20, true) / 100.0;
-    const maski  = dv.getUint32(22, true);
-
-    if (aLive < aMinLive) aMinLive = aLive;
-    if (aLive > aMaxLive) aMaxLive = aLive;
-
-    document.getElementById("ajoNro").textContent = ajoNro;
-    const h = String(Math.floor(kestoS / 3600)).padStart(2, "0");
-    const m = String(Math.floor((kestoS % 3600) / 60)).padStart(2, "0");
-    const s = String(kestoS % 60).padStart(2, "0");
-//    muotoileKesto(kestoS)
-    document.getElementById("kesto").textContent = `${h}:${m}:${s}`;
-
-    document.getElementById("vLive").textContent = vLive.toFixed(1);
-    document.getElementById("vMax").textContent  = vMax.toFixed(1);
-    document.getElementById("vMin").textContent  = vMin > 900 ? "0.0" : vMin.toFixed(1);
-
-    document.getElementById("tLive").textContent = tLive.toFixed(2);
-    document.getElementById("tMin").textContent  = tMin > 900 ? "0.0" : tMin.toFixed(1);
-    document.getElementById("tMax").textContent  = tMax.toFixed(1);
-
-    document.getElementById("aLive").textContent = aLive.toFixed(1);
-    document.getElementById("aMin").textContent  = aMinLive > 900 ? "0.0" : aMinLive.toFixed(1);
-    document.getElementById("aMax").textContent  = aMaxLive < -900 ? "0.0" : aMaxLive.toFixed(1);
-
-    paivitaViatJaAanet(maski);
-    return;
-  }
-
-  // 2. Tekstipohjaiset AJO-listat ja CSV-rivit
-  const decoder = new TextDecoder("utf-8");
-  textBuffer += decoder.decode(dv);
-  const lines = textBuffer.split("\n");
-  textBuffer = lines.pop();
-
-  for (const line of lines) {
-    const rivi = line.trim();
-    if (!rivi) continue;
-
-    if (rivi.startsWith("NIMET|")) vikaNimet = rivi.split("|").slice(1);
-    else if (rivi.startsWith("L1HZ|")) l1Hz = rivi.split("|").slice(1).map(Number);
-    else if (rivi.startsWith("L1K|"))  l1K  = rivi.split("|").slice(1).map(Number);
-    else if (rivi.startsWith("L2HZ|")) l2Hz = rivi.split("|").slice(1).map(Number);
-    else if (rivi.startsWith("L2K|"))  l2K  = rivi.split("|").slice(1).map(Number);
-    else if (rivi.startsWith("BHZ|"))  bHz  = rivi.split("|").slice(1).map(Number);
-    else if (rivi.startsWith("BK|"))   bK   = rivi.split("|").slice(1).map(Number);
-    else if (rivi.startsWith("BT|"))   bT   = rivi.split("|").slice(1).map(Number);
-    else if (rivi.startsWith("AJO|")) {
-      const [, nro, kesto, vmin, vmax,  tmin, tmax, tiedosto] = rivi.split("|");
-      tallennetutAjot.push({ nro, kesto, vmin, vmax, tmin, tmax, tiedosto });
-    } else if (rivi.startsWith("VIKA|")) {
-      const [, sek, nimi, vAt, tAt] = rivi.split("|");
-      if (tallennetutAjot.length > 0) {
-        tallennetutAjot[tallennetutAjot.length - 1].viat.push(
-          `${muotoileKesto(sek)} ${nimi} (${vAt}V/${tAt}C)`
-        );
-      }
-    } else if (rivi === "LISTA_LOPPU") {
-      piirraHistoriaLista();
-    } else if (rivi === "CSV_ALKU") {
-      nykyinenCSV = [];
-    } else if (rivi === "CSV_LOPPU") {
-      if (latausTarkoitus === "CSV") {
-        tallennaLadattuCSV();
-      } else {
-        piirraGraafitCSVsta();
-      }
-    } else if (rivi.startsWith("Tyyppi;") || rivi.startsWith("HS;") || rivi.startsWith("LS;")) {
-      nykyinenCSV.push(rivi);
-    }
-  }
-}
-*/
-async function lahetaKomento(cmd) {
-  if (!rxChar) {
-    alert("Yhdistä ensin Bluetooth-laitteeseen!");
-    return false;
-  }
-  await rxChar.writeValue(new TextEncoder().encode(cmd));
-  return true;
-}
-
-function vaihdaNakyma(id) {
-  document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
-  document.getElementById(id).classList.add("active");
-}
-
-async function avaaHistoria() {
+function avaaHistoria() {
   vaihdaNakyma("viewHistory");
-  await pyydaLista();
+  pyydaLista();
 }
 
-async function pyydaLista() {
+function pyydaLista() {
   tallennetutAjot = [];
-  document.getElementById("tripList").innerHTML = "<div style='color:var(--cyan); padding:10px;'>Haetaan reissuja Picolta...</div>";
-  await lahetaKomento("LISTAA");
+  const listEl = document.getElementById("historyList");
+  if (listEl) listEl.textContent = "Haetaan tallennettuja ajoja Picon Flash-muistista...";
+  lahetaKomento("LISTAA");
 }
 
 function piirraHistoriaLista() {
-  const listEl = document.getElementById("tripList");
-  document.getElementById("tripCount").textContent = tallennetutAjot.length;
+  asetaTeksti("tripCount", tallennetutAjot.length);
+  const listEl = document.getElementById("historyList");
+  if (!listEl) return;
 
   if (tallennetutAjot.length === 0) {
-    listEl.innerHTML = "<div style='color:var(--muted); padding:10px;'>Ei tallennettuja reissuja Flashilla.</div>";
+    listEl.innerHTML = "<div style='padding:10px; color:#94a3b8;'>Ei tallennettuja ajotapahtumia.</div>";
     return;
   }
 
@@ -560,90 +475,65 @@ function piirraHistoriaLista() {
   for (const ajo of tallennetutAjot) {
     const card = document.createElement("div");
     card.className = "trip-card";
-    const vikaOsio = (ajo.viat && ajo.viat.length > 0)
-        ? `<div style="margin-top:8px; padding-top:6px; border-top:1px solid #334155;">
-             <div style="font-size:0.8rem; color:#facc15; font-weight:bold;">VIKALOKI (${ajo.viat.length}):</div>
-             ${ajo.viat.map(v => `<div style="font-family:monospace; font-size:0.8rem; color:#fde047; margin-top:2px;">• ${v}</div>`).join("")}
-           </div>`
-        : `<div style="margin-top:6px; font-size:0.8rem; color:#22c55e;">Ei vikatapahtumia</div>`;
 
+    const vikaOsio = (ajo.viat && ajo.viat.length > 0)
+      ? `<div style="margin-top:8px; padding-top:6px; border-top:1px solid #334155;">
+           <div style="font-size:0.8rem; color:#facc15; font-weight:bold;">VIKALOKI (${ajo.viat.length}):</div>
+           ${ajo.viat.map(v => `<div style="font-family:monospace; font-size:0.8rem; color:#fde047; margin-top:2px;">• ${v}</div>`).join("")}
+         </div>`
+      : `<div style="margin-top:6px; font-size:0.8rem; color:#22c55e;">Ei vikatapahtumia</div>`;
+
+    const otsikko = String(ajo.nro).startsWith("NYK") ? ajo.nro : `Ajo #${ajo.nro}`;
     card.innerHTML = `
-      <div class="trip-info">
-        <strong>Ajo #${ajo.nro}</strong> (${muotoileKesto(ajo.kesto)})<br>
-        Akku: ${ajo.vmin} – ${ajo.vmax} V | lämpö: ${ajo.tmin} – ${ajo.tmax} °C
+      <div>
+        <strong style="color:#38bdf8; font-size:1.05rem;">${otsikko}</strong>
+        <span style="font-family:monospace; color:#cbd5e1;"> (${muotoileKesto(ajo.kesto)})</span><br>
+        <span style="font-size:0.9rem; color:#e2e8f0;">Akku: ${ajo.vmin} – ${ajo.vmax} V | Lämpö: ${ajo.tmin} – ${ajo.tmax} °C</span>
       </div>
       ${vikaOsio}
       <div class="trip-actions">
-        <button class="btn-ble" onclick="avaaAjokuvaajat('${ajo.tiedosto}', '${ajo.nro}')">Kuvaajat</button>
-        <button class="btn-csv" onclick="lataaAjoSuoraanCSV('${ajo.tiedosto}', '${ajo.nro}')">CSV</button>
+        <button class="btn-primary" onclick="avaaAjokuvaajat('${ajo.tiedosto}', '${ajo.nro}')">Avaa kuvaajat</button>
+        <button class="btn-secondary" onclick="lataaAjoSuoraanCSV('${ajo.tiedosto}', '${ajo.nro}')">Lataa CSV</button>
       </div>
     `;
     listEl.appendChild(card);
   }
 }
 
-//async function avaaAjokuvaajat(tiedosto, ajoNro) {
-//  const prefix = (localStorage.getItem("ajoloki_ssid") || "AjoLoki").replace(/\s+/g, "_");
-//  valittuTiedostoNimi = `${prefix}_ajo_${ajoNro}.csv`;
-// document.getElementById("chartAjoNro").textContent = ajoNro;
-//  latausTarkoitus = "GRAAFI";
-//  vaihdaNakyma("viewCharts");
-//  await lahetaKomento(`HAE:${tiedosto}`);
-//}
-async function avaaAjokuvaajat(tiedosto, ajoNro) {
-  nykyinenCSV = [];  // <-- Estää käyrien monistumisen 1 -> 2 -> 3 kertaa!
-  piirraYksittainenCanvas("canvasHS", [], []);
-  piirraYksittainenCanvas("canvasLS", [], []);
-  const prefix = (localStorage.getItem("ajoloki_ssid") || "AjoLoki").replace(/\s+/g, "_");
-  valittuTiedostoNimi = `${prefix}_ajo_${ajoNro}.csv`;
-  document.getElementById("chartAjoNro").textContent = ajoNro;
+function avaaAjokuvaajat(tiedosto, nro) {
   latausTarkoitus = "GRAAFI";
-  vaihdaNakyma("viewCharts");
-  await lahetaKomento(`HAE:${tiedosto}`);
+  valittuTiedostoNimi = `ajo_${nro}.csv`;
+  asetaTeksti("graphAjoNro", nro);
+  vaihdaNakyma("viewGraphs");
+  lahetaKomento(`HAE:${tiedosto}`);
 }
 
-async function lataaAjoSuoraanCSV(tiedosto, ajoNro) {
-  const prefix = (localStorage.getItem("ajoloki_ssid") || "AjoLoki").replace(/\s+/g, "_");
-  valittuTiedostoNimi = `${prefix}_ajo_${ajoNro}.csv`;
+function lataaAjoSuoraanCSV(tiedosto, nro) {
   latausTarkoitus = "CSV";
-  await lahetaKomento(`HAE:${tiedosto}`);
+  valittuTiedostoNimi = `ajo_${nro}.csv`;
+  lahetaKomento(`HAE:${tiedosto}`);
 }
 
-async function lataaViimeisinCSV() {
-  tallennetutAjot = [];
-  if (!(await lahetaKomento("LISTAA"))) return;
-  setTimeout(() => {
-    if (tallennetutAjot.length > 0) {
-      const uusin = tallennetutAjot[0];
-      lataaAjoSuoraanCSV(uusin.tiedosto, uusin.nro);
-    } else {
-      alert("Ei vielä tallennettuja ajoja. Tee Picolla TuplaKlik tallentaaksesi nykyinen ajo!");
-    }
-  }, 800);
-}
-
-function tallennaLadattuCSV() {
-  if (nykyinenCSV.length === 0) return;
+function lataaCSVTiedostona() {
   const blob = new Blob([nykyinenCSV.join("\n")], { type: "text/csv;charset=utf-8;" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
   a.download = valittuTiedostoNimi;
+  document.body.appendChild(a);
   a.click();
+  document.body.removeChild(a);
   URL.revokeObjectURL(url);
 }
-
 function piirraGraafitCSVsta() {
   const hsV = [], hsT = [], lsV = [], lsT = [];
-  for (const rivi of nykyinenCSV) {
-    const osat = rivi.split(";");
-    if (osat[0] === "HS") {
-      hsV.push(parseFloat(osat[2]));
-      hsT.push(parseFloat(osat[3]));
-    } else if (osat[0] === "LS") {
-      lsV.push(parseFloat(osat[2]));
-      lsT.push(parseFloat(osat[3]));
-    }
+  for (let i = 1; i < nykyinenCSV.length; i++) {
+    const osat = nykyinenCSV[i].split(";");
+    if (osat.length < 4) continue;
+    const v = parseFloat(osat[2]);
+    const t = parseFloat(osat[3]);
+    if (osat[0] === "HS") { hsV.push(v); hsT.push(t); }
+    else if (osat[0] === "LS") { lsV.push(v); lsT.push(t); }
   }
   piirraYksittainenCanvas("canvasHS", hsV, hsT, 100);
   piirraYksittainenCanvas("canvasLS", lsV, lsT, 720);
@@ -651,12 +541,13 @@ function piirraGraafitCSVsta() {
 
 function piirraYksittainenCanvas(canvasId, vArr, tArr, kiinteaPisteet = 0) {
   const c = document.getElementById(canvasId);
+  if (!c) return;
   const ctx = c.getContext("2d");
   const w = c.width, h = c.height;
   ctx.clearRect(0, 0, w, h);
 
   ctx.strokeStyle = "#1e293b";
-  ctx.lineWidth = 0.7;
+  ctx.lineWidth = 1;
   for (const p of [0.25, 0.5, 0.75]) {
     ctx.beginPath();
     ctx.moveTo(0, h * p);
@@ -665,14 +556,15 @@ function piirraYksittainenCanvas(canvasId, vArr, tArr, kiinteaPisteet = 0) {
   }
 
   if (vArr.length < 2) return;
+
   const kokonaisPisteet = kiinteaPisteet > 0 ? kiinteaPisteet : vArr.length;
   const alkuOffset = kiinteaPisteet > 0 ? Math.max(0, kiinteaPisteet - vArr.length) : 0;
 
   const piirraViiva = (data, vari) => {
     ctx.strokeStyle = vari;
-    ctx.lineWidth = 1.2;
+    ctx.lineWidth = 1.6;
     ctx.beginPath();
-   if (alkuOffset > 0) {
+    if (alkuOffset > 0) {
       ctx.moveTo(0, h);
       ctx.lineTo((alkuOffset / (kokonaisPisteet - 1)) * w, h);
     }
@@ -680,46 +572,56 @@ function piirraYksittainenCanvas(canvasId, vArr, tArr, kiinteaPisteet = 0) {
       const x = ((alkuOffset + i) / (kokonaisPisteet - 1)) * w;
       const val = Math.max(0, Math.min(100, data[i]));
       const y = h - (val / 100) * h;
-      if (i === 0) ctx.moveTo(x, y);
+      if (i === 0 && alkuOffset === 0) ctx.moveTo(x, y);
       else ctx.lineTo(x, y);
     }
     ctx.stroke();
   };
 
-  piirraViiva(vArr, "#38bdf8"); //syaani
-  piirraViiva(tArr, "#facc15"); //keltainen
+  piirraViiva(vArr, "#38bdf8");
+  piirraViiva(tArr, "#facc15");
 }
 
-function muotoileKesto(sek) {
-  const s = parseInt(sek, 10);
-  if (isNaN(s)) return sek; // Jos jo valmiiksi hh:mm:ss
-  const h = String(Math.floor(s / 3600)).padStart(2, "0");
-  const m = String(Math.floor((s % 3600) / 60)).padStart(2, "0");
-  const sec = String(s % 60).padStart(2, "0");
-  return `${h}:${m}:${sec}`;
-}
-function alustaAudio() {
-  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-  if (audioCtx.state === "suspended") audioCtx.resume();
-}
+function paivitaVikaTeksti(maski) {
+  const vikaBox = document.getElementById("liveViat");
+  if (!vikaBox) return;
 
-function vaihdaAani() {
-  alustaAudio();
-  aaniSallittu = !aaniSallittu;
-  const btn = document.getElementById("btnAudio");
-  if (btn) btn.textContent = aaniSallittu ? "Ääni: PÄÄLLÄ" : "Ääni: MYKISTETTY";
-  if (!aaniSallittu && aaniAjastin) { clearTimeout(aaniAjastin); aaniAjastin = null; soivaIdx = 0; }
-}
-
-function toggleAudio() {
-  audioEnabled = !audioEnabled;
-  const btn = document.getElementById("btnAudio");
-  btn.textContent = audioEnabled ? "Äänet: PÄÄLLÄ" : "Äänet: POIS";
-  btn.className = audioEnabled ? "btn-audio on" : "btn-audio";
-  if (audioEnabled && !audioCtx) {
-    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (maski === 0) {
+    vikaBox.textContent = "Ei aktiivisia vikoja (Järjestelmä OK)";
+    vikaBox.style.color = "#22c55e";
+    return;
   }
+
+  const tekstit = [];
+  for (let i = 0; i <= 10; i++) {
+    if (maski & (1 << i)) {
+      tekstit.push(vikaNimet[i + 1] || `0x${(1 << i).toString(16)}`);
+    }
+  }
+  vikaBox.textContent = `${tekstit.join(" | ")} (0x${maski.toString(16)})`;
+  vikaBox.style.color = "#f87171";
 }
+
+function soitaHalySykli() {
+  if (soivaIdx <= 0 || !aaniSallittu || !audioCtx) return;
+  const hz = bHz[soivaIdx] || 0;
+  const kesto = bK[soivaIdx] || 50;
+  const tauko = bT[soivaIdx] || 500;
+  if (hz > 0) {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = "square";
+    osc.frequency.value = hz;
+    gain.gain.value = 0.25;
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + kesto / 1000);
+  }
+  aaniAjastin = setTimeout(soitaHalySykli, kesto + tauko);
+}
+
+// Virtuaalisten LEDien ja äänihälytyksen 20 Hz tilakone (vastaa Picon summeri.py:tä)
 setInterval(() => {
   const ledO = document.getElementById("ledOranssi");
   const ledP = document.getElementById("ledPunainen");
@@ -782,76 +684,13 @@ setInterval(() => {
   }
 }, 50);
 
-function soitaHalySykli() {
-  if (soivaIdx <= 0 || !aaniSallittu || !audioCtx) return;
-  const hz = bHz[soivaIdx] || 0;
-  const kesto = bK[soivaIdx] || 50;
-  const tauko = bT[soivaIdx] || 500;
-  if (hz > 0) {
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.type = "square";
-    osc.frequency.value = hz;
-    gain.gain.value = 0.25;
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
-    osc.start();
-    osc.stop(audioCtx.currentTime + kesto / 1000);
-  }
-  aaniAjastin = setTimeout(soitaHalySykli, kesto + tauko);
-}
-
-function paivitaViatJaAanet(maski) {
-  let aktiivinenIdx = 0;
-  const nimet = [];
-
-  for (let i = 0; i <= 10; i++) {
-    if (maski & (1 << i)) {
-      const idx = i + 1;
-      if (vikaNimet[idx]) nimet.push(vikaNimet[idx]);
-      if (idx <= 10) aktiivinenIdx = idx;
-    }
-  }
-
-  // Päivitetään vikatekstikenttä (jos olemassa)
-  const vikaEl = document.getElementById("vikaTeksti") || document.getElementById("alarmText");
-  if (vikaEl) {
-    vikaEl.textContent = maski === 0
-      ? "JÄRJESTELMÄ OK"
-      : `${nimet.join(" | ")} (0x${maski.toString(16)})`;
-  }
-
-  // Päivitetään äänihälytyksen tila (indeksit 1..10, Over_V = 11 ei piippaa)
-  const aaniIdx = (aaniSallittu && aktiivinenIdx > 0 && (bHz[aktiivinenIdx] || 0) > 0) ? aktiivinenIdx : 0;
-  if (aaniIdx !== soivaIdx) {
-    soivaIdx = aaniIdx;
-    if (aaniAjastin) { clearTimeout(aaniAjastin); aaniAjastin = null; }
-    if (soivaIdx > 0) soitaHalySykli();
-  }
-}
-/*function paivitaViatJaAanet(maski) {
-  const el = document.getElementById("faultText");
-  if (maski > 0) {
-    el.className = "fault-status alarm";
-    el.textContent = `HÄLYTYS AKTIIVINEN (Vikamaski: 0x${maski.toString(16).toUpperCase()})`;
-    if (audioEnabled && audioCtx && Date.now() - lastBeepMs > 2000) {
-      lastBeepMs = Date.now();
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = "sawtooth";
-      osc.frequency.setValueAtTime(880, audioCtx.currentTime);
-      gain.gain.setValueAtTime(0.25, audioCtx.currentTime);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start();
-      osc.stop(audioCtx.currentTime + 0.25);
-    }
-  } else {
-    el.className = "fault-status";
-    el.textContent = "Ei aktiivisia vikoja (Järjestelmä OK)";
-  }
-}
-*/
+// Alustetaan versionumero ja yritetään automaattista yhteyttä sivun auetessa
+window.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll(".versio-teksti").forEach(el => {
+    el.textContent = SIVUSTO_VERSIO;
+  });
+  yritaAutomaattiYhteys();
+});
 </script>
 </body>
 </html>
