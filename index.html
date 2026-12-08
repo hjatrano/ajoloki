@@ -295,7 +295,7 @@ async function valitseJaYhdista(vaihdaUusi) {
     localStorage.setItem("ajoloki_id", bleDevice.id);
     localStorage.setItem("ajoloki_ssid", bleDevice.name || "AjoLoki");
 
-    document.getElementById("devName").textContent = (bleDevice.name || "AjoLoki") + " AjoLoki Pro v45";
+    document.getElementById("devName").textContent = (bleDevice.name || "AjoLoki") + "  Pro v46";
     document.getElementById("btnSwitch").style.display = "inline-block";
 
     await yhdistaGATT(bleDevice);
