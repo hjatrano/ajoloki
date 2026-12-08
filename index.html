@@ -700,7 +700,11 @@ setInterval(() => {
 }, 50);
 
 // Alustetaan versionumero ja yritetään automaattista yhteyttä sivun auetessa
-window.addEventListener("DOMContentLoaded", () => {
+window.addEventListener("DOMContentLoaded", () => {for (const tapahtuma of ["click", "touchstart", "scroll", "wheel"]) {
+  window.addEventListener(tapahtuma, () => {
+    if (nykyNakyma !== "viewLive") nollaaPaluuAjastin();
+  }, { passive: true });
+}
   document.querySelectorAll(".versio-teksti").forEach(el => {
     el.textContent = SIVUSTO_VERSIO;
   });
