@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#0f172a">
-<title>AjoLoki Pro v44 - Mobiiliohjaamo</title>
+<title> Pro v46 - Mobiiliohjaamo</title>
 <style>
   :root {
     --bg: #0f172a; --card: #1e293b; --card-dark: #0b1120; --border: #334155;
@@ -213,7 +213,7 @@ if ("serviceWorker" in navigator) {
 window.addEventListener("load", async () => {
   const savedName = localStorage.getItem("ajoloki_ssid");
   if (savedName) {
-    document.getElementById("devName").textContent = savedName + " AjoLoki Pro v44";
+    document.getElementById("devName").textContent = savedName + "  Pro v46";
     document.getElementById("btnSwitch").style.display = "inline-block";
   }
   await yritaAutomaattiYhteys();
