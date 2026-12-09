@@ -57,7 +57,7 @@
     <div class="led-group">
       <div id="ledOranssi" class="led-dot"></div>
       <div id="ledPunainen" class="led-dot"></div>
-      <span id="alarmText" style="font-weight:bold; color:#22c55e; font-size:0.95rem;">JÄRJESTELMÄ OK</span>
+      <span id="alarmText" style="font-weight:bold; color:#22c55e; font-size:0.95rem;">OK</span>
     </div>
     <button id="btnAudio" class="btn-secondary" style="padding:7px 12px; font-size:0.82rem;" onclick="vaihdaAani()">Ääni: PÄÄLLÄ</button>
   </div>
@@ -98,7 +98,7 @@
 
       <div class="fault-box">
         <div style="font-size:0.82rem; color:#94a3b8; margin-bottom:4px;">Aktiiviset Viat</div>
-        <div id="liveViat" style="font-weight:bold; color:#22c55e; font-size:0.92rem;">Ei aktiivisia vikoja (Järjestelmä OK)</div>
+        <div id="liveViat" style="font-weight:bold; color:#22c55e; font-size:0.92rem;">(OK)</div>
       </div>
 
       <div class="btn-row" style="margin-top:12px;">
@@ -167,7 +167,7 @@ const AUTOMAATTI_PALUU_MS = 15000; // 15 sekuntia
 let viimeKestoS = -1;
 let viimeKestoMuutosMs = 0;
 let paaVirtaKatki = false;
-let viimeinenVikaTeksti = "JÄRJESTELMÄ OK";
+let viimeinenVikaTeksti = "OK";
 let katkosLoki = [];
 
 let bleDevice = null, txChar = null, rxChar = null;
@@ -650,7 +650,7 @@ function paivitaVikaTeksti(maski) {
   if (!vikaBox) return;
 
   if (maski === 0) {
-    vikaBox.textContent = "Ei aktiivisia vikoja (Järjestelmä OK)";
+    vikaBox.textContent = "OK)";
     vikaBox.style.color = "#22c55e";
     return;
   }
@@ -662,11 +662,11 @@ function paivitaVikaTeksti(maski) {
     }
   }
   viimeinenVikaTeksti = maski === 0
-    ? "JÄRJESTELMÄ OK"
+    ? "OK"
     : `${tekstit.join(" | ")} (0x${maski.toString(16)})`;
 
   let html = maski === 0
-    ? `<span style="color:#22c55e;">Ei aktiivisia vikoja (Järjestelmä OK)</span>`
+    ? `<span style="color:#22c55e;">(OK)</span>`
     : `<span style="color:#f87171;">${viimeinenVikaTeksti}</span>`;
 
   if (katkosLoki.length > 0) {
@@ -732,7 +732,7 @@ setInterval(() => {
   if (nykyinenVikaMaski <= 0) {
     ledO.style.background = "#334155"; ledO.style.boxShadow = "none";
     ledP.style.background = "#334155"; ledP.style.boxShadow = "none";
-    txt.textContent = "JÄRJESTELMÄ OK"; txt.style.color = "#22c55e";
+    txt.textContent = "OK"; txt.style.color = "#22c55e";
     if (soivaIdx !== 0) { soivaIdx = 0; if (aaniAjastin) clearTimeout(aaniAjastin); }
     return;
   }
@@ -752,7 +752,7 @@ setInterval(() => {
     }
   }
 
-  txt.textContent = nimet.length > 0 ? nimet.join(" | ") : "HÄLYTYS";
+  txt.textContent = nimet.length > 0 ? nimet.join(" | ") : "";
   txt.style.color = (punainenIdx > 0 || aktiivinenIdx >= 10) ? "#f87171" : (oranssiIdx > 0 ? "#fb923c" : "#38bdf8");
 
   const nyt = Date.now();
